@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOAL TRACKER</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <h1>WEEKLY GOAL TRACKER</h1>
+    <div id="goal"><input id="goalenter" type="text"><button id="addgoal">ADD GOAL</button><button onclick="reset()" id="reset">RESET</button></div>
+    <div id="changegoal">
+        <h2>ENTER NEW GOAL</h2>
+        <input type="text" id="changedtask">
+        <button onclick="changetask()" id="donechange">DONE</button>
+        <p id="cross">X</p>
+    </div>
+    <table id="tracker">
+        <tr id="date"></tr>
+
+    </table>
+</body>
+</html>
+<script>
+    let startdate = localStorage.getItem('startdate')
+    if(!startdate){
+        const tod = new Date()
+        startdate = tod.toISOString().split("T")[0]
+        localStorage.setItem('startdate',startdate)
+    }
+    let today = new Date(startdate)
+    const date= document.getElementById("date")
+    for(i=0;i<7;i++){
+    let nextday = new Date(today)
+    nextday.setDate(today.getDate()+i)
+    let formatted=nextday.toLocaleDateString("en-us",{day: "numeric",month: "short"})
+    const th=document.createElement('th')
+    th.innerText=formatted
+    date.appendChild(th)
+    }
+    const addgoal = document.getElementById("addgoal")
+    const tracker = document.getElementById("tracker")
+    addgoal.addEventListener("click",()=>{
+        const go = document.getElementById('goalenter')
+        const goal = document.getElementById("goalenter").value
+        const tr=document.createElement('tr')
+        tr.style.height="30px"
+        for(i=0;i<7;i++){
+            const td = document.createElement('td')
+            td.innerText=goal
+            tr.appendChild(td)
+        }
+        tracker.appendChild(tr)
+        go.value=""
+    })
+    let clicktimer
+    tracker.addEventListener("click", (e) => {
+    if (e.target.tagName === "TD") {
+        clearTimeout(clicktimer)
+        clicktimer=setTimeout(()=>{
+        e.target.style.background = "lightgreen";
+        },250)
+
+    }
+    });
+const changegoal = document.getElementById("changegoal")
+const cross = document.getElementById("cross")
+cross.addEventListener("click",()=>{
+     changegoal.style.display="none"
+})
+let current = null
+tracker.addEventListener("dblclick",(e)=>{
+    if(e.target.tagName==="TD"){
+        clearTimeout(clicktimer)
+        changegoal.style.display="flex"
+        current = e.target
+    }
+})
+const changedtask = document.getElementById("changedtask")
+function changetask(){
+    current.innerText=changedtask.value
+    changegoal.style.display="none"
+}
+function reset(){
+    localStorage.removeItem('startdate')
+    const todd = new Date()
+    startdate = todd.toISOString().split("T")[0]
+    localStorage.setItem('startdate',startdate)
+
+}
+    
+</script>
